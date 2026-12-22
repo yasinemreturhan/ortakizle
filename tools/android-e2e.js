@@ -48,6 +48,7 @@ async function tapText(re, tries = 12) {
     await host.fill('#name', 'Telefon');
     if (process.env.TURN) { await host.click('summary'); await host.fill('#turn', process.env.TURN); await host.click('#save'); await host.waitForFunction(() => document.getElementById('message').textContent.includes('kaydedildi')); await host.click('summary'); }
     shot('a1-ana');
+    await host.uncheck('#cam'); // emülatör kamerayı ikinci kez açınca çöküyor; dosya seçiminden sonra açılır
     await host.click('#host');
     await host.waitForSelector('#app:not(.hidden)', { timeout: 20000 });
     log('telefonda oda açıldı');
@@ -60,6 +61,7 @@ async function tapText(re, tries = 12) {
     await host.waitForSelector('.media-card', { timeout: 10000 });
     await sleep(1500);
     shot('a2-liste');
+    await host.evaluate(() => document.getElementById('camBtn').click());
     await host.click('.media-card');
     await host.click('#inviteBtn');
     await host.waitForSelector('#inviteReady:not(.hidden)', { timeout: 45000 });
@@ -86,6 +88,7 @@ async function tapText(re, tries = 12) {
     log('sarma', JSON.stringify(await T()));
     const cam = (p) => p.evaluate(() => { const v = document.querySelector('.cam-tile:not(.local) video'); return v && [v.videoWidth, v.currentTime.toFixed(1), v.srcObject && v.srcObject.getAudioTracks().length]; });
     log('kamera telefonda', JSON.stringify(await cam(host)), 'misafirde', JSON.stringify(await cam(guest)));
+    if (!(await cam(guest))[0]) log('telefon durumu', await host.evaluate(() => [document.hidden, document.getElementById('camBtn').textContent, document.getElementById('syncToast').textContent].join('|')));
     if (!(await cam(guest))[0]) throw new Error('telefonun kamerası misafire gitmiyor');
     shot('a4-oda');
     await guest.screenshot({ path: 'dist/shots/a5-misafir.png' });

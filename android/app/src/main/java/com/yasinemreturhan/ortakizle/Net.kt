@@ -114,7 +114,8 @@ class Forwarder(private val host: String, private val remotePort: Int) {
 
 fun httpGet(url: String, timeout: Int): String {
     val c = URL(url).openConnection() as HttpURLConnection
-    c.connectTimeout = timeout
+    // Süre adres başınadır: IPv6 çalışmıyorsa hızla IPv4 denenir.
+    c.connectTimeout = minOf(timeout, 2500)
     c.readTimeout = timeout
     c.instanceFollowRedirects = false
     try {
@@ -156,9 +157,13 @@ suspend fun resolveInvite(input: String): Target = withContext(Dispatchers.IO) {
     val u = parseInvite(input)
     val key = u.getQueryParameter("k").orEmpty()
     val origin = "${u.scheme!!.lowercase()}://${u.encodedAuthority}"
-    val st = try { status(origin, key, 12000) } catch (e: Exception) {
-        throw IOException("Odaya ulaşılamadı. Oda kapanmış olabilir; yeni link iste.")
+    var found: JSONObject? = null
+    for (i in 0..2) {
+        found = runCatching { status(origin, key, 10000) }.onFailure { android.util.Log.w("Net", "davet: $it") }.getOrNull()
+        if (found != null) break
+        delay(2000)
     }
+    val st = found ?: throw IOException("Odaya ulaşılamadı. Oda kapanmış olabilir; yeni link iste.")
     val params = buildMap {
         if (key.isNotEmpty()) put("k", key)
         u.getQueryParameter("oda")?.let { put("oda", it) }

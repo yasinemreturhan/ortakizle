@@ -24,10 +24,12 @@ class Tunnel {
     this.url = null;
     this.child = null;
     this.retries = 0;
+    this.limited = false;
   }
 
   start() {
     this.stop();
+    this.limited = false;
     this.state = 'starting';
     const child = spawn(this.bin, ['tunnel', '--no-autoupdate', '--config', os.devNull, '--url', `http://127.0.0.1:${this.port}`], { windowsHide: true });
     this.child = child;
@@ -55,8 +57,10 @@ class Tunnel {
       if (this.child !== child) return;
       this.child = null;
       this.url = null;
+      this.limited = /status 429|429 Too Many/.test(log);
       this.state = 'error';
-      if (this.retries++ < 4) this.timer = setTimeout(() => this.start(), 3000 * this.retries);
+      const delay = this.limited ? 60000 : 3000 * (this.retries + 1);
+      if (this.retries++ < 6) this.timer = setTimeout(() => this.start(), delay);
     };
     child.on('error', down);
     child.on('exit', down);

@@ -130,7 +130,7 @@
   const VIDEO_WANT = { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24 }, facingMode: 'user' };
   const AUDIO_WANT = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
 
-  async function capture(kind) {
+  async function capture(kind, quiet) {
     if (!navigator.mediaDevices) {
       toast('Kamera ve mikrofon için davet linkini ya da uygulamayı kullan.');
       return null;
@@ -139,6 +139,7 @@
       const s = await navigator.mediaDevices.getUserMedia(kind === 'video' ? { video: VIDEO_WANT } : { audio: AUDIO_WANT });
       return s.getTracks()[0];
     } catch (e) {
+      if (quiet) return null;
       const what = kind === 'video' ? 'Kamera' : 'Mikrofon';
       toast(e.name === 'NotAllowedError' ? `${what} izni verilmedi` : e.name === 'NotFoundError' ? `${what} bulunamadı` : `${what} açılamadı`);
       return null;
@@ -146,16 +147,22 @@
   }
 
   // Telefon arka plana geçince kamerayı kapatır; geri dönünce yeniden açılır.
-  const lost = new Set();
+  const lost = new Map();
+  let recovering = false;
   async function recover() {
-    if (document.hidden) return;
-    for (const kind of [...lost]) {
-      lost.delete(kind);
-      const track = await capture(kind);
-      if (!track) continue;
-      if (kind === 'audio' && ptt) track.enabled = talking;
-      await setTrack(kind, track);
+    if (document.hidden || recovering) return;
+    recovering = true;
+    for (const [kind, tries] of [...lost]) {
+      const track = await capture(kind, true);
+      if (!lost.has(kind)) { if (track) track.stop(); continue; }
+      if (track) {
+        if (kind === 'audio' && ptt) track.enabled = talking;
+        await setTrack(kind, track);
+      } else if (tries >= 20) lost.delete(kind);
+      else lost.set(kind, tries + 1);
     }
+    recovering = false;
+    if (lost.size) setTimeout(recover, 1500);
   }
 
   async function setTrack(kind, track) {
@@ -165,7 +172,7 @@
       track.onended = async () => {
         if (local[kind] !== track) return;
         await setTrack(kind, null);
-        lost.add(kind);
+        lost.set(kind, 0);
         recover();
       };
     }
@@ -187,6 +194,7 @@
   }
 
   async function setCam(on) {
+    if (!on) lost.delete('video');
     if (on === Boolean(local.video)) return;
     await setTrack('video', on ? await capture('video') : null);
   }
@@ -750,7 +758,8 @@
     $('inviteState').className = `status-pill${url ? ' ok' : ''}`;
     $('inviteState').textContent = url ? 'Link hazır, her yerden açılır.'
       : inv.state === 'starting' ? 'Link hazırlanıyor, yaklaşık 15 saniye sürer…'
-        : 'İnternet linki alınamadı. Aynı ağdakiler yine katılabilir.';
+        : inv.limited ? 'Cloudflare kısa sürede çok fazla link açıldığı için bekletiyor. Uygulama birazdan yeniden dener; aynı ağdakiler şimdi katılabilir.'
+          : 'İnternet linki alınamadı. Aynı ağdakiler yine katılabilir.';
     show($('retryTunnelBtn'), !url && inv.state === 'error' && session.owner);
     show($('inviteReady'), Boolean(url));
     if (url && $('inviteLink').value !== url) {

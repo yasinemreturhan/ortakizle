@@ -45,7 +45,7 @@ fun iceServers(turn: String): JSONArray {
 
 /** core/server.js ile aynı adresleri sunar. */
 class HostServer(private val context: Context, private val scope: CoroutineScope, films: Films, private val name: String, private val turn: String,
-                 private val tunnel: () -> Pair<String, String?>, private val onAction: (String) -> Unit) {
+                 private val tunnel: () -> Triple<String, String?, Boolean>, private val onAction: (String) -> Unit) {
     val id = token(8)
     val key = token(9)
     val hostToken = token(18)
@@ -165,9 +165,9 @@ class HostServer(private val context: Context, private val scope: CoroutineScope
             "/api/ice" -> return call.json(JSONObject().put("iceServers", iceServers(turn)))
             "/api/media" -> return call.json(JSONObject().put("items", JSONArray(films.list.map(library::json))))
             "/api/invite" -> {
-                val (state, url) = tunnel()
+                val (state, url, limited) = tunnel()
                 val q = "/?k=${Uri.encode(key)}"
-                return call.json(JSONObject().put("state", state).put("url", url?.plus(q) ?: JSONObject.NULL).put("lan", JSONArray(lan().map {
+                return call.json(JSONObject().put("state", state).put("limited", limited).put("url", url?.plus(q) ?: JSONObject.NULL).put("lan", JSONArray(lan().map {
                     JSONObject().put("url", "http://${it.getString("address")}:$port$q").put("tailscale", it.getBoolean("tailscale"))
                 })))
             }

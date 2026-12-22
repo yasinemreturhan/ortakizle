@@ -57,7 +57,7 @@ class HostService : Service() {
         val s = Settings(this)
         val films = Films(this).also { this.films = it }
         server = HostServer(this, scope, films, s.name, s.turn,
-            tunnel = { tunnel?.let { it.state to it.url } ?: ("off" to null) },
+            tunnel = { tunnel?.let { Triple(it.state, it.url, it.limited) } ?: Triple("off", null, false) },
             onAction = { a ->
                 if (a == "retry-tunnel") tunnel?.start()
                 else if (a.startsWith("remove:")) films.remove(a.substringAfter(':'))

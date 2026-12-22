@@ -95,7 +95,7 @@ async function openRoom() {
     hostActions: ['open-folder'],
     tunnel: () => {
       if (fixedOk) return { state: 'ready', url: settings.fixedUrl.replace(/\/+$/, '') };
-      return tunnel ? { state: tunnel.state, url: tunnel.url } : { state: settings.useTunnel ? 'starting' : 'off', url: null };
+      return tunnel ? { state: tunnel.state, url: tunnel.url, limited: tunnel.limited } : { state: settings.useTunnel ? 'starting' : 'off', url: null };
     },
     onHostAction: async (action) => {
       if (action === 'open-folder') await shell.openPath(settings.folder);

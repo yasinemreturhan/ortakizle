@@ -128,6 +128,7 @@ function createHost(options) {
       const q = `/?k=${encodeURIComponent(key)}`;
       return json(res, {
         state: t.state,
+        limited: Boolean(t.limited),
         url: t.url ? t.url + q : null,
         lan: app ? lan().map((l) => ({ url: `http://${l.address}:${l.port}${q}`, tailscale: l.tailscale })) : [],
       });

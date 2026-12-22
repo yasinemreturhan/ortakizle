@@ -87,6 +87,12 @@ const wait = (page, fn, arg, timeout = 20000) => page.waitForFunction(fn, arg, {
     await guest.click('#camBtn');
     await wait(host, () => document.querySelector('.cam-tile:not(.local) .cam-placeholder').classList.contains('hidden'));
     log('kamera kapat/aç çalışıyor');
+    const before = await guest.evaluate(() => { const t = document.getElementById('localVideo').srcObject.getVideoTracks()[0]; t.stop(); t.dispatchEvent(new Event('ended')); return t.id; });
+    await wait(guest, (id) => { const o = document.getElementById('localVideo').srcObject; return o && o.getVideoTracks()[0].id !== id && document.getElementById('camBtn').textContent.includes('açık'); }, before);
+    const at = await host.evaluate(() => document.querySelector('.cam-tile:not(.local) video').currentTime);
+    await wait(host, (t) => document.querySelector('.cam-tile:not(.local) video').currentTime > t + 0.5, at);
+    log('kesilen kamera kendiliğinden geri geldi');
+    if (process.argv.includes('--quick')) return;
 
     for (const [name, url, sel] of [['youtube', 'https://www.youtube.com/watch?v=aqz-KE-bpKQ'], ['vimeo', 'https://vimeo.com/76979871'], ['twitch', 'https://www.twitch.tv/twitch'], ['kick', 'https://kick.com/xqc']]) {
       await host.click('#openLibraryBtn');

@@ -109,10 +109,13 @@ async function getStatus(origin, key, timeout) {
 async function resolveInvite(input) {
   const { url, key, room } = parseInvite(input);
   let status;
-  try {
-    status = await getStatus(url.origin, key, 12000);
-  } catch {
-    throw new Error('Odaya ulaşılamadı. Oda kapanmış olabilir; yeni link iste.');
+  for (let i = 0; !status; i++) {
+    try {
+      status = await getStatus(url.origin, key, 10000);
+    } catch {
+      if (i === 2) throw new Error('Odaya ulaşılamadı. Oda kapanmış olabilir; yeni link iste.');
+      await new Promise((ok) => setTimeout(ok, 2000));
+    }
   }
   const params = new URLSearchParams();
   if (key) params.set('k', key);
