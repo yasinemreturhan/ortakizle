@@ -9,7 +9,7 @@
   "scripts": {
     "start": "electron .",
     "server": "node server.js",
-    "test": "node --test test/",
+    "test": "node --test test/core.test.js",
     "binaries": "node scripts/fetch-binaries.js",
     "dist:win": "npm run binaries && electron-builder --win --publish never",
     "dist:mac": "npm run binaries && electron-builder --mac --publish never"

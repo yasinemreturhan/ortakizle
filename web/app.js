@@ -680,6 +680,16 @@
       card.querySelector('.media-title').textContent = m.title;
       card.querySelector('.media-sub').textContent = m.subtitle;
       card.onclick = () => pick(m);
+      if (!session.actions.includes('add-files')) return card;
+      const del = document.createElement('span');
+      del.className = 'media-del';
+      del.textContent = '✕';
+      del.title = 'Listeden kaldır (dosya silinmez)';
+      del.onclick = (e) => {
+        e.stopPropagation();
+        api('host', { action: `remove:${m.id}` }).then(refreshLibrary).catch((err) => toast(err.message));
+      };
+      card.appendChild(del);
       return card;
     }));
   }

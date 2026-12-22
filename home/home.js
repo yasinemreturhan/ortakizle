@@ -44,6 +44,7 @@
     $('version').textContent = `Sürüm ${s.version}`;
     $('folder').classList.toggle('hidden', !s.folder);
     $('pickFolder').classList.toggle('hidden', !s.folder);
+    $('fixedBox').classList.toggle('hidden', !s.folder);
     $('folder').textContent = `Film klasörü: ${s.folder}`;
     if (s.pending) { $('link').value = s.pending; if (s.settings.name) go('join', { link: s.pending }, 'Odaya bağlanılıyor…'); else say('Adını yaz, sonra Katıl’a bas.', true); }
   }
