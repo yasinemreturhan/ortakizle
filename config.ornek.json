@@ -1,0 +1,7 @@
+{
+  "port": 3080,
+  "mediaDir": "D:\\Filmler",
+  "cacheDir": "D:\\Filmler-onbellek",
+  "roomPassword": "BURAYA-ODA-SIFRESI",
+  "turn": ""
+}

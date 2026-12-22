@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e14" />
+  <meta name="robots" content="noindex" />
+  <title>Ortak İzle</title>
+  <link rel="icon" href="./icon.png" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="lobby" class="lobby-backdrop">
+    <div class="lobby-card">
+      <div class="lobby-brand">
+        <img class="logo" src="./icon.png" alt="" />
+        <div>
+          <h1>Ortak İzle</h1>
+          <p id="lobbyIntro" class="muted">Birlikte izlemek için adını yaz ve gir.</p>
+        </div>
+      </div>
+      <div id="lobbyForm">
+        <div class="form-group">
+          <label for="nameInput">Adın</label>
+          <input id="nameInput" type="text" maxlength="28" autocomplete="name" />
+        </div>
+        <div id="passwordGroup" class="form-group hidden">
+          <label for="passwordInput">Şifre</label>
+          <input id="passwordInput" type="password" maxlength="64" autocomplete="current-password" />
+        </div>
+        <div id="activeRoomsBox" class="active-rooms-box hidden">
+          <div class="active-rooms-head"><span>Açık odalar</span></div>
+          <div id="activeRoomsList" class="active-rooms-list"></div>
+        </div>
+        <div id="roomGroup" class="form-group hidden">
+          <label for="roomInput">Oda kodu <span class="muted">(boş bırakırsan yeni oda açılır)</span></label>
+          <input id="roomInput" type="text" maxlength="24" style="text-transform:uppercase" />
+        </div>
+        <div class="media-toggles">
+          <label class="toggle-chip"><input id="joinCam" type="checkbox" checked /><span>📹 Kamera</span></label>
+          <label class="toggle-chip"><input id="joinMic" type="checkbox" checked /><span>🎙️ Mikrofon</span></label>
+        </div>
+        <button id="joinBtn" class="btn btn-primary btn-lg">Odaya gir</button>
+      </div>
+      <p id="lobbyError" class="error-text hidden" role="alert"></p>
+      <a id="openInApp" class="open-app hidden">Ortak İzle uygulamasında aç</a>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="leaveBtn" class="btn btn-ghost btn-sm" title="Odadan çık">←<span class="lbl">Çık</span></button>
+        <button id="inviteBtn" class="btn btn-accent btn-sm">🔗<span>Davet et</span></button>
+        <span id="peerCount" class="peer-count" title="Odadaki kişi sayısı">👥 1</span>
+      </div>
+      <div class="topbar-center"><span id="nowPlayingTitle" class="now-playing"></span></div>
+      <div class="topbar-right">
+        <button id="openLibraryBtn" class="btn btn-primary btn-sm">🎞️<span>Video seç</span></button>
+        <button id="layoutToggleBtn" class="btn btn-ghost btn-sm" title="Kameraları yan panele al">📋<span class="lbl">Yan panel</span></button>
+        <button id="resyncBtn" class="btn btn-ghost btn-sm" title="Videoyu odayla eşitle">🔄<span class="lbl">Eşitle</span></button>
+        <button id="fullscreenBtn" class="btn btn-ghost btn-sm" title="Tam ekran (F)">⛶<span class="lbl">Tam ekran</span></button>
+      </div>
+    </header>
+
+    <main id="stage" class="stage layout-overlay">
+      <section class="video-section">
+        <div class="video-wrap">
+          <video id="movieVideo" controls controlslist="nofullscreen nodownload" playsinline preload="auto"></video>
+          <div id="embedWrap" class="yt-player-wrap hidden"></div>
+          <div id="emptyMovieState" class="video-empty">
+            <div class="empty-inner">
+              <div class="empty-icon">🍿</div>
+              <h2 id="emptyTitle">Ne izliyoruz?</h2>
+              <p id="emptyText" class="muted">Bir film seç ya da YouTube, Twitch, Kick veya Vimeo linki yapıştır.</p>
+              <button id="emptySelectBtn" class="btn btn-primary">Video seç</button>
+            </div>
+          </div>
+          <div id="prepareBox" class="autoplay-banner hidden">
+            <div class="prepare-card">
+              <div id="prepareText">Video hazırlanıyor</div>
+              <div class="prepare-track"><div id="prepareBar"></div></div>
+              <p class="muted">İlk açılışta bir kez yapılır.</p>
+            </div>
+          </div>
+          <div id="autoplayBanner" class="autoplay-banner hidden">
+            <button id="unblockPlayBtn" class="btn btn-accent btn-lg">▶ İzlemeye başla</button>
+          </div>
+          <div id="syncToast" class="sync-toast hidden" role="status"></div>
+          <div id="reactionsLayer" class="reactions-layer"></div>
+          <button id="pttHoldBtn" type="button" class="ptt-hold-btn hidden">🎙️ Basılı tut, konuş</button>
+          <button id="fsRevealBtn" type="button" class="fs-reveal-btn hidden">▲ Kontroller</button>
+        </div>
+
+        <div id="bottomBar" class="bottom-bar">
+          <div class="bar-group">
+            <button id="camBtn" class="ctrl-btn" title="Kamerayı aç/kapat"></button>
+            <button id="micBtn" class="ctrl-btn" title="Mikrofonu aç/kapat"></button>
+            <button id="pttModeBtn" class="ctrl-btn" title="Bas-konuş (V)">📻<span class="lbl">Bas-konuş</span></button>
+            <button id="cleanCamBtn" class="ctrl-btn" title="Kamera üstündeki yazıları gizle">🧹<span class="lbl">Sade kamera</span></button>
+            <button id="selfPreviewBtn" class="ctrl-btn" title="Kendi kameranı göster/gizle">🪞<span class="lbl">Kendim</span></button>
+            <button id="toggleChatBtn" class="ctrl-btn" title="Sohbet">💬<span class="lbl">Sohbet</span></button>
+            <select id="audioSelect" class="track-select hidden" title="Ses dili"></select>
+            <select id="subSelect" class="track-select hidden" title="Altyazı"></select>
+            <input id="subFile" type="file" accept=".srt,.vtt,text/vtt,application/x-subrip,text/plain" class="hidden" />
+            <label id="controlModeWrap" class="control-switch hidden">
+              <input id="allowAllToggle" type="checkbox" checked /><span>Herkes kontrol edebilsin</span>
+            </label>
+          </div>
+          <div class="bar-group reactions-bar">
+            <button class="react-btn" data-emoji="😂">😂</button>
+            <button class="react-btn" data-emoji="❤️">❤️</button>
+            <button class="react-btn" data-emoji="😮">😮</button>
+            <button class="react-btn" data-emoji="👏">👏</button>
+            <button class="react-btn" data-emoji="🔥">🔥</button>
+          </div>
+        </div>
+      </section>
+
+      <aside id="sidePanel" class="side-panel">
+        <div id="camerasGrid" class="cameras-grid">
+          <div id="localCamTile" class="cam-tile local hidden">
+            <video id="localVideo" autoplay muted playsinline></video>
+            <div class="cam-placeholder hidden" id="localPlaceholder">👤</div>
+            <div class="cam-zoom">
+              <button type="button" class="zoom-btn" data-zoom="-" title="Küçült">−</button>
+              <button type="button" class="zoom-btn" data-zoom="+" title="Büyüt">+</button>
+            </div>
+            <div class="cam-meta"><span class="cam-name">Ben</span></div>
+            <div class="cam-resize-handle">⤢</div>
+          </div>
+        </div>
+        <div id="chatPanel" class="chat-panel hidden">
+          <div class="chat-header"><span>Sohbet</span><button id="closeChatBtn" class="icon-btn" title="Kapat">✕</button></div>
+          <div id="chatMessages" class="chat-messages"></div>
+          <form id="chatForm" class="chat-form">
+            <input id="chatInput" type="text" placeholder="Mesaj yaz" maxlength="400" autocomplete="off" />
+            <button type="submit" class="btn btn-primary btn-sm">Gönder</button>
+          </form>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="libraryModal" class="modal-backdrop hidden">
+    <div class="modal-card" role="dialog" aria-labelledby="libraryTitle">
+      <div class="modal-header">
+        <h2 id="libraryTitle">Video seç</h2>
+        <div class="modal-actions">
+          <button id="addFilesBtn" class="btn btn-accent btn-sm hidden">Telefondan ekle</button>
+          <button id="openFolderBtn" class="btn btn-accent btn-sm hidden">Film klasörünü aç</button>
+          <button id="refreshLibraryBtn" class="btn btn-ghost btn-sm" title="Listeyi yenile">🔄</button>
+          <button id="closeLibraryBtn" class="icon-btn" title="Kapat">✕</button>
+        </div>
+      </div>
+      <form id="linkForm" class="modal-yt-bar">
+        <input id="linkInput" type="text" inputmode="url" placeholder="YouTube, Twitch, Kick, Vimeo veya video linki" autocomplete="off" />
+        <button type="submit" class="btn btn-primary btn-sm">Aç</button>
+      </form>
+      <p id="linkError" class="error-text hidden" role="alert"></p>
+      <div class="modal-search"><input id="mediaSearchInput" type="search" placeholder="Filmlerde ara" /></div>
+      <div id="mediaGrid" class="media-grid"></div>
+    </div>
+  </div>
+
+  <div id="inviteModal" class="modal-backdrop hidden">
+    <div class="modal-card invite-card" role="dialog" aria-labelledby="inviteTitle">
+      <div class="modal-header">
+        <h2 id="inviteTitle">Davet et</h2>
+        <button id="closeInviteBtn" class="icon-btn" title="Kapat">✕</button>
+      </div>
+      <div class="invite-body">
+        <p id="inviteState" class="status-pill"></p>
+        <div id="inviteReady" class="hidden">
+          <div id="qrBox" class="qr-box"></div>
+          <div class="link-row">
+            <input id="inviteLink" type="text" readonly />
+            <button id="copyLinkBtn" class="btn btn-accent btn-sm">Kopyala</button>
+            <button id="shareLinkBtn" class="btn btn-primary btn-sm hidden">Paylaş</button>
+          </div>
+          <p class="muted">Linki açan kişi bir şey kurmadan tarayıcıdan katılır. Linki yalnızca davet ettiğin kişilere gönder.</p>
+        </div>
+        <button id="retryTunnelBtn" class="btn btn-ghost btn-sm hidden">Yeniden dene</button>
+        <details id="lanBox" class="hidden">
+          <summary>Aynı ağ için adresler</summary>
+          <div id="lanList"></div>
+          <p class="muted">Bu adreslerde kamera yalnızca Ortak İzle uygulamasıyla çalışır.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <script src="./vendor/hls.min.js"></script>
+  <script src="./vendor/qrcode.js"></script>
+  <script src="./tiles.js"></script>
+  <script src="./players.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

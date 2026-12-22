@@ -1,0 +1,14 @@
+node_modules/
+dist/
+bin/
+eski/
+config.json
+*.log
+*.jks
+key.properties
+local.properties
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/app/src/main/jniLibs/

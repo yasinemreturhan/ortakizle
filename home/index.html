@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:" />
+  <title>Ortak İzle</title>
+  <link rel="stylesheet" href="./home.css" />
+</head>
+<body>
+  <main>
+    <header><img src="./icon.png" alt="" /><h1>Ortak İzle</h1></header>
+
+    <section class="card">
+      <label for="name">Adın</label>
+      <input id="name" type="text" maxlength="28" autocomplete="off" />
+      <div class="toggles">
+        <label><input id="cam" type="checkbox" /> Kameramı aç</label>
+        <label><input id="mic" type="checkbox" /> Mikrofonumu aç</label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Oda aç</h2>
+      <p class="muted">Filmler senin cihazından yayınlanır. Açılınca davet linki hazırlanır.</p>
+      <button id="host" class="primary">Oda aç</button>
+      <button id="folder" class="link hidden"></button>
+    </section>
+
+    <section class="card">
+      <h2>Odaya katıl</h2>
+      <div id="nearby"></div>
+      <form id="joinForm" class="row">
+        <input id="link" type="text" inputmode="url" placeholder="Davet linkini yapıştır" autocomplete="off" />
+        <button type="submit" class="accent">Katıl</button>
+      </form>
+    </section>
+
+    <p id="message" class="message" role="alert"></p>
+
+    <details class="card">
+      <summary>Ayarlar</summary>
+      <button id="pickFolder" class="hidden">Film klasörünü değiştir</button>
+      <label class="check"><input id="lanOpen" type="checkbox" /> Aynı ağdaki cihazlar odamı görsün ve linksiz girsin</label>
+      <label class="check"><input id="useTunnel" type="checkbox" /> İnternetten katılmak için link oluştur</label>
+      <label for="fixedUrl">Sabit adres <span class="muted">(isteğe bağlı)</span></label>
+      <input id="fixedUrl" type="text" inputmode="url" placeholder="https://film.ornek.com" autocomplete="off" />
+      <p class="muted">Kendi Cloudflare tünelin bu cihazın 3080 portuna bağlıysa adresini yaz.</p>
+      <label for="turn">Kamera rölesi <span class="muted">(isteğe bağlı)</span></label>
+      <input id="turn" type="password" placeholder="sunucu:3478|gizli-anahtar" autocomplete="off" />
+      <p class="muted">Mobil veri gibi ağlarda kamera bağlanamıyorsa kendi TURN sunucunu yaz.</p>
+      <button id="save">Ayarları kaydet</button>
+    </details>
+    <p id="version" class="muted version"></p>
+  </main>
+  <script src="./home.js"></script>
+</body>
+</html>
