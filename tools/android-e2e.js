@@ -86,6 +86,7 @@ async function tapText(re, tries = 12) {
     log('sarma', JSON.stringify(await T()));
     const cam = (p) => p.evaluate(() => { const v = document.querySelector('.cam-tile:not(.local) video'); return v && [v.videoWidth, v.currentTime.toFixed(1), v.srcObject && v.srcObject.getAudioTracks().length]; });
     log('kamera telefonda', JSON.stringify(await cam(host)), 'misafirde', JSON.stringify(await cam(guest)));
+    if (!(await cam(guest))[0]) throw new Error('telefonun kamerası misafire gitmiyor');
     shot('a4-oda');
     await guest.screenshot({ path: 'dist/shots/a5-misafir.png' });
     await host.click('#fullscreenBtn');

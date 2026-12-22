@@ -145,10 +145,31 @@
     }
   }
 
+  // Telefon arka plana geçince kamerayı kapatır; geri dönünce yeniden açılır.
+  const lost = new Set();
+  async function recover() {
+    if (document.hidden) return;
+    for (const kind of [...lost]) {
+      lost.delete(kind);
+      const track = await capture(kind);
+      if (!track) continue;
+      if (kind === 'audio' && ptt) track.enabled = talking;
+      await setTrack(kind, track);
+    }
+  }
+
   async function setTrack(kind, track) {
     if (local[kind] && local[kind] !== track) local[kind].stop();
     local[kind] = track;
-    if (track) track.onended = () => { if (local[kind] === track) setTrack(kind, null); };
+    if (track) {
+      track.onended = async () => {
+        if (local[kind] !== track) return;
+        await setTrack(kind, null);
+        lost.add(kind);
+        recover();
+      };
+    }
+    lost.delete(kind);
     for (const p of peers.values()) await attachLocal(p);
     if (kind === 'video') $('localVideo').srcObject = track ? new MediaStream([track]) : null;
     refreshMediaButtons();
@@ -388,7 +409,7 @@
     toast(video.error && video.error.code === 2 ? 'Bağlantı kesildi, video yeniden açılacak' : 'Bu cihaz videonun biçimini oynatamıyor');
     if (video.error && video.error.code === 2) setTimeout(() => loadVideo(), 3000);
   });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) apply(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { apply(); recover(); } });
 
   setInterval(() => {
     if (!media || document.hidden) return;

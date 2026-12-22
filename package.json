@@ -12,7 +12,7 @@
     "test": "node --test test/core.test.js",
     "binaries": "node scripts/fetch-binaries.js",
     "dist:win": "npm run binaries && electron-builder --win --publish never",
-    "dist:mac": "npm run binaries && electron-builder --mac --publish never"
+    "dist:mac": "npm run binaries && electron-builder --mac --publish never -c.productName=OrtakIzle"
   },
   "dependencies": {
     "ws": "^8.23.4"
@@ -51,11 +51,6 @@
         ]
       }
     ],
-    "electronLanguages": [
-      "tr",
-      "en-US",
-      "en"
-    ],
     "win": {
       "target": [
         {
@@ -66,7 +61,12 @@
         }
       ],
       "executableName": "OrtakIzle",
-      "artifactName": "OrtakIzle-Kurulum-${version}.${ext}"
+      "artifactName": "OrtakIzle-Kurulum-${version}.${ext}",
+      "electronLanguages": [
+        "tr",
+        "en-US",
+        "en"
+      ]
     },
     "nsis": {
       "oneClick": true,
@@ -87,14 +87,14 @@
         }
       ],
       "category": "public.app-category.entertainment",
-      "executableName": "OrtakIzle",
       "artifactName": "OrtakIzle-Mac-${arch}-${version}.${ext}",
       "identity": "-",
       "hardenedRuntime": false,
       "extendInfo": {
         "NSCameraUsageDescription": "Odadakilerin seni görmesi için kamera kullanılır.",
         "NSMicrophoneUsageDescription": "Odadakilerle konuşman için mikrofon kullanılır.",
-        "NSLocalNetworkUsageDescription": "Aynı ağdaki odaları bulmak ve filmi doğrudan aktarmak için kullanılır."
+        "NSLocalNetworkUsageDescription": "Aynı ağdaki odaları bulmak ve filmi doğrudan aktarmak için kullanılır.",
+        "CFBundleDisplayName": "Ortak İzle"
       }
     }
   }
