@@ -22,6 +22,9 @@ window.createTiles = (stage) => {
     tile.style.bottom = 'auto';
   }
 
+  // Taşınmamış kutular CSS ile sağ altta durur; yalnızca elle taşınanlar düzeltilir.
+  const keepInside = (tile) => { if (tile.style.left) clampTileToStage(tile); };
+
   function resizeTileBy(tile, deltaPx) {
     if (!overlayMode) return;
     const sr = stage.getBoundingClientRect();
@@ -168,13 +171,13 @@ window.createTiles = (stage) => {
 
   window.addEventListener('resize', () => {
     if (!overlayMode) return;
-    document.querySelectorAll('.cam-tile:not(.hidden)').forEach(clampTileToStage);
+    document.querySelectorAll('.cam-tile:not(.hidden)').forEach(keepInside);
   });
 
   attachFloatingControls(document.getElementById('localCamTile'));
   return {
     attach: attachFloatingControls,
-    clampAll: () => { if (overlayMode) document.querySelectorAll('.cam-tile:not(.hidden)').forEach(clampTileToStage); },
+    clampAll: () => { if (overlayMode) document.querySelectorAll('.cam-tile:not(.hidden)').forEach(keepInside); },
     get overlay() { return overlayMode; },
     set overlay(v) { overlayMode = v; },
   };

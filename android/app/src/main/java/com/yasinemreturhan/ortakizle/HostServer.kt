@@ -108,7 +108,8 @@ class HostServer(private val context: Context, private val scope: CoroutineScope
     }
 
     private suspend fun RoutingContext.guarded(block: suspend () -> Unit) {
-        try { block() } catch (e: CancellationException) { throw e } catch (e: java.io.IOException) { throw e } catch (e: Exception) {
+        try { block() } catch (e: CancellationException) { throw e } catch (e: Exception) {
+            if (call.response.isCommitted) throw e
             Log.w("HostServer", call.request.path(), e)
             if (!call.response.isCommitted) call.error("Sunucu hatası", HttpStatusCode.InternalServerError)
         }

@@ -648,6 +648,7 @@
   let items = [];
   async function openLibrary() {
     show($('libraryModal'), true);
+    show($('linkError'), false);
     show($('addFilesBtn'), session.actions.includes('add-files'));
     show($('openFolderBtn'), session.actions.includes('open-folder'));
     await refreshLibrary();
@@ -812,7 +813,10 @@
     setFs(true);
     if (stage.requestFullscreen) stage.requestFullscreen().catch(() => {});
   };
-  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) setFs(false); });
+  document.addEventListener('fullscreenchange', () => {
+    if (document.fullscreenElement === video) { setFs(true); stage.requestFullscreen().catch(() => {}); return; }
+    if (!document.fullscreenElement) setFs(false);
+  });
   const exitBtn = document.createElement('button');
   exitBtn.className = 'ctrl-btn fs-exit';
   exitBtn.textContent = '⛶ Tam ekrandan çık';

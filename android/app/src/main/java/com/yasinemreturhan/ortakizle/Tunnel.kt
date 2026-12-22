@@ -41,6 +41,7 @@ class Tunnel(private val context: Context, private val scope: CoroutineScope, pr
             p.inputStream.bufferedReader().use { r ->
                 while (isActive) {
                     val line = r.readLine() ?: break
+                    if (BuildConfig.DEBUG) Log.d("Tunnel", line)
                     Regex("https://(?!api\\.)[a-z0-9-]+\\.trycloudflare\\.com").find(line)?.let { found = it.value }
                     val u = found
                     if (u != null && check == null && line.contains("Registered tunnel connection")) {

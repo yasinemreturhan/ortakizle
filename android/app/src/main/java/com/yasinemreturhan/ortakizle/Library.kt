@@ -78,6 +78,7 @@ class Library(private val context: Context, private val films: Films, private va
     private val jobs = ConcurrentHashMap<String, Job>()
     private val running: MutableSet<Process> = ConcurrentHashMap.newKeySet()
     private val thumbs = Mutex()
+    private val probing = Mutex()
 
     fun find(id: String) = films.list.find { it.id == id }
     fun json(f: Film): JSONObject = JSONObject().put("id", f.id).put("source", "file").put("title", f.title).put("subtitle", "").put("thumb", "api/media/${f.id}/thumb")
@@ -93,12 +94,13 @@ class Library(private val context: Context, private val films: Films, private va
         try {
             val err = async { p.errorStream.bufferedReader().readText() }
             val out = p.inputStream.bufferedReader().readText()
-            if (p.waitFor() != 0) throw IllegalStateException(err.await().takeLast(300))
+            val message = err.await()
+            if (p.waitFor() != 0) throw IllegalStateException(message.takeLast(300))
             out
         } finally { p.destroy(); running -= p }
     }
 
-    suspend fun probe(f: Film): Info {
+    suspend fun probe(f: Film): Info = probing.withLock {
         probes[f.id]?.let { return it }
         val data = JSONObject(output("ffprobe", listOf("-v", "error", "-print_format", "json", "-show_format", "-show_streams") + input(f)))
         val streams = data.getJSONArray("streams").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
@@ -112,7 +114,7 @@ class Library(private val context: Context, private val films: Films, private va
             val label = if (known != null && title.isNotEmpty() && !title.contains(known, true)) "$known ($title)" else title.ifEmpty { known ?: "$fallback ${i + 1}" }
             Track(s.getInt("index"), s.optString("codec_name").lowercase(), label, lang.ifEmpty { "und" })
         }
-        return Info(data.optJSONObject("format")?.optDouble("duration", 0.0) ?: 0.0, tracks("video", "Video").firstOrNull(), tracks("audio", "Ses"),
+        Info(data.optJSONObject("format")?.optDouble("duration", 0.0) ?: 0.0, tracks("video", "Video").firstOrNull(), tracks("audio", "Ses"),
             tracks("subtitle", "Altyazı").filter { it.codec in TEXT_SUBS }).also { probes[f.id] = it }
     }
 

@@ -25,13 +25,15 @@ jobs:
       - name: Çökme bilgisi
         if: failure()
         run: |
-          APP="$(ls -d dist/mac-arm64/*.app)"
-          codesign -dv --verbose=4 "$APP" 2>&1 | head -20 || true
-          codesign --verify --deep --strict "$APP" || true
-          (ORTAKIZLE_DATA=/tmp/d1 "$APP/Contents/MacOS/OrtakIzle" --enable-logging=stderr & P=$!; sleep 8; kill $P) 2>&1 | head -40 || true
-          (ORTAKIZLE_DATA=/tmp/d2 npx electron . --enable-logging=stderr & P=$!; sleep 8; kill $P) 2>&1 | head -40 || true
-          sleep 5
-          for f in $(ls -t ~/Library/Logs/DiagnosticReports/*.ips | head -1); do python3 -c "import json,sys;t=open(sys.argv[1]).read().split(chr(10),1)[1];j=json.loads(t);print(j.get('exception'),j.get('termination'),j.get('asi'));th=j['threads'][j['faultingThread']];im=j['usedImages'];[print(im[f['imageIndex']].get('name'),f.get('symbol'),f.get('imageOffset')) for f in th['frames'][:25]]" "$f"; done
+          APP="$(ls -d dist/mac-arm64/*.app)"; DEV=node_modules/electron/dist/Electron.app
+          t() { echo "== $1"; (ORTAKIZLE_DATA=/tmp/$1 ELECTRON_RUN_AS_NODE=$3 "$2" $4 2>&1 & P=$!; sleep 6; kill -0 $P 2>/dev/null && echo CALISIYOR; kill $P 2>/dev/null) 2>&1 | tail -5; }
+          for a in "$APP" "$DEV"; do echo "$a"; codesign -dv "$a" 2>&1 | grep -E "flags|Runtime"; codesign -d --entitlements - "$a" 2>/dev/null; done
+          t paket "$APP/Contents/MacOS/OrtakIzle"
+          t paket-node "$APP/Contents/MacOS/OrtakIzle" 1 -v
+          t gelistirme $DEV/Contents/MacOS/Electron "" .
+          cp -R "$APP" /tmp/B.app; codesign --force --deep -s - --entitlements build/entitlements.mac.plist /tmp/B.app; t izinli /tmp/B.app/Contents/MacOS/OrtakIzle
+          cp -R $DEV /tmp/C.app; codesign --force --deep -s - /tmp/C.app; t gelistirme-izinsiz /tmp/C.app/Contents/MacOS/Electron "" .
+          cp -R $DEV /tmp/D.app; mkdir -p /tmp/D.app/Contents/Resources; cp "$APP/Contents/Resources/app.asar" /tmp/D.app/Contents/Resources/; t gelistirme-asar /tmp/D.app/Contents/MacOS/Electron
       - uses: actions/upload-artifact@v4
         if: always()
         with:

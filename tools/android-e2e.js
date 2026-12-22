@@ -31,6 +31,8 @@ async function tapText(re, tries = 12) {
   adb('shell', 'mkdir', '-p', '/sdcard/Movies');
   adb('push', film, '/sdcard/Movies/Telefon.Filmi.mkv');
   adb('shell', 'content', 'call', '--uri', 'content://media', '--method', 'scan_volume', '--arg', 'external_primary');
+  for (const p of ["com.google.android.apps.photos", "com.google.android.documentsui"]) adb("shell", "am", "force-stop", p);
+  adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed");
   adb('shell', 'pm', 'clear', PKG);
   for (const p of ['CAMERA', 'RECORD_AUDIO', 'POST_NOTIFICATIONS']) adb('shell', 'pm', 'grant', PKG, `android.permission.${p}`);
   adb('shell', 'am', 'start', '-W', '-n', `${PKG}/.MainActivity`);
@@ -44,6 +46,7 @@ async function tapText(re, tries = 12) {
   try {
     await host.waitForSelector('#host');
     await host.fill('#name', 'Telefon');
+    if (process.env.TURN) { await host.click('summary'); await host.fill('#turn', process.env.TURN); await host.click('#save'); await host.waitForFunction(() => document.getElementById('message').textContent.includes('kaydedildi')); await host.click('summary'); }
     shot('a1-ana');
     await host.click('#host');
     await host.waitForSelector('#app:not(.hidden)', { timeout: 20000 });
@@ -51,7 +54,7 @@ async function tapText(re, tries = 12) {
     await host.click('#openLibraryBtn');
     await host.click('#addFilesBtn');
     await sleep(1500);
-    await tapText(/Telefon\.Filmi/);
+    await tapText(/^Telefon\.Filmi\.mkv\|/);
     await sleep(800);
     await tapText(/^(Select|Open|Seç|Aç)\|/i, 2).catch(() => {});
     await host.waitForSelector('.media-card', { timeout: 10000 });

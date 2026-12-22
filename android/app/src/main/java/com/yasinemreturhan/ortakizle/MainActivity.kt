@@ -6,6 +6,7 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Build
@@ -153,6 +154,7 @@ class MainActivity : ComponentActivity() {
             override fun onRenderProcessGone(v: WebView, d: RenderProcessGoneDetail): Boolean { recreate(); return true }
         }
         web.webChromeClient = object : WebChromeClient() {
+            override fun getDefaultVideoPoster(): Bitmap = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
             override fun onPermissionRequest(request: PermissionRequest) {
                 if (request.origin.toString().trimEnd('/') != roomOrigin) return request.deny()
                 val wanted = request.resources.mapNotNull {
