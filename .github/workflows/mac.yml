@@ -22,6 +22,16 @@ jobs:
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
       - run: node tools/smoke.js "$(ls -d dist/mac-arm64/*.app)/Contents/MacOS/OrtakIzle"
+      - name: Çökme bilgisi
+        if: failure()
+        run: |
+          APP="$(ls -d dist/mac-arm64/*.app)"
+          codesign -dv --verbose=4 "$APP" 2>&1 | head -20 || true
+          codesign --verify --deep --strict "$APP" || true
+          (ORTAKIZLE_DATA=/tmp/d1 "$APP/Contents/MacOS/OrtakIzle" --enable-logging=stderr & P=$!; sleep 8; kill $P) 2>&1 | head -40 || true
+          (ORTAKIZLE_DATA=/tmp/d2 npx electron . --enable-logging=stderr & P=$!; sleep 8; kill $P) 2>&1 | head -40 || true
+          sleep 5
+          for f in $(ls -t ~/Library/Logs/DiagnosticReports/*.ips | head -1); do python3 -c "import json,sys;t=open(sys.argv[1]).read().split(chr(10),1)[1];j=json.loads(t);print(j.get('exception'),j.get('termination'),j.get('asi'));th=j['threads'][j['faultingThread']];im=j['usedImages'];[print(im[f['imageIndex']].get('name'),f.get('symbol'),f.get('imageOffset')) for f in th['frames'][:25]]" "$f"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
