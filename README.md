@@ -4,6 +4,8 @@ Uzaktaki arkadaşlarınla aynı anda film ve yayın izleme uygulaması. Windows,
 
 ![Oda ekranı](docs/oda.png)
 
+**İndir:** https://ortakizle-indir.yasinemreturhan.com (Windows, Mac, Android)
+
 ## Özellikler
 - Kendi film dosyaların, YouTube, Twitch, Vimeo ve Kick (Kick deneysel)
 - Oynatma, duraklatma ve sarma herkeste eşit
@@ -48,6 +50,7 @@ npm run dist:win        # Mac'te: npm run dist:mac
 | `home/`, `web/` | Ana ekran ve oda arayüzü (masaüstü ve Android ortak) |
 | `android/` | Kotlin uygulaması |
 | `tools/` | Uçtan uca denemeler |
+| `site/` | İndirme sayfası ve yayınlama betiği |
 
 ### Android
 JDK, Android SDK ve NDK gerekir. `android/app/src/main/jniLibs/<abi>/` içine şunları koy:

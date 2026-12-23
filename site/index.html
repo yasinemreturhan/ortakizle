@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ortak İzle: arkadaşlarınla aynı anda izle</title>
+<meta name="description" content="Film, YouTube ve Twitch'i uzaktaki arkadaşlarınla aynı anda, görüntülü sohbetle izle. Windows, Mac ve Android için ücretsiz.">
+<meta name="theme-color" content="#0a0c14">
+<link rel="icon" href="icon.png">
+<style>
+:root{--bg:#0a0c14;--card:#151923;--line:#2a2f3d;--text:#f3f4fa;--dim:#a3aac0;--main:#7c5cff;--ok:#00c896}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 500px at 50% -100px,#1c2040,transparent) no-repeat var(--bg);color:var(--text);font:17px/1.55 system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:1000px;margin:auto;padding:40px 20px 60px}
+.hero{display:grid;grid-template-columns:1fr 270px;gap:48px;align-items:center}
+.brand{display:flex;align-items:center;gap:14px;font-size:24px;font-weight:700}
+.brand img{width:52px;border-radius:12px}
+h1{font-size:clamp(32px,5.5vw,50px);line-height:1.12;margin:26px 0 14px;text-wrap:balance}
+p{margin:0 0 14px}.dim{color:var(--dim)}
+.phone{width:100%;border:1px solid var(--line);border-radius:24px;display:block}
+a{color:#b3a2ff}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
+.downloads{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin:40px 0 12px}
+.dl{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-decoration:none;color:var(--text)}
+.dl:hover{border-color:var(--main)}
+.dl b{display:block;font-size:19px}.dl span{color:var(--dim);font-size:15px}
+.dl.you{background:var(--main);border-color:var(--main)}.dl.you span{color:#fff}
+h2{font-size:25px;margin:48px 0 14px}
+ol{padding-left:22px;margin:0}li{margin-bottom:8px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}details p,details ul{margin:10px 0 0}
+code{font-size:13px;overflow-wrap:anywhere;color:var(--dim)}
+footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);color:var(--dim);font-size:15px}
+@media(max-width:760px){.hero{grid-template-columns:1fr;gap:28px}.phone{max-width:230px;margin:auto}main{padding-top:26px}}
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div>
+      <div class="brand"><img src="icon.png" alt="">Ortak İzle</div>
+      <h1>Uzaktaki arkadaşınla aynı anda izle</h1>
+      <p class="dim">Kendi filmini seç ya da YouTube veya Twitch linki yapıştır. Biri durdurunca herkeste durur. İzlerken görüntülü konuşabilirsiniz.</p>
+      <p class="dim">Hesap gerekmez. Arkadaşın uygulamayı kurmadan, tarayıcıdan da katılabilir.</p>
+    </div>
+    <img class="phone" src="telefon.png" width="540" height="900" alt="Ortak İzle ana ekranı: oda açma ve odaya katılma">
+  </section>
+
+  <section class="downloads" aria-label="İndir">
+    <a class="dl" data-os="win" href="OrtakIzle-Kurulum-{{V}}.exe"><b>Windows</b><span>64 bit, {{SIZE_EXE}} MB</span></a>
+    <a class="dl" data-os="android" href="OrtakIzle-{{V}}.apk"><b>Android</b><span>Android 8 ve üstü, {{SIZE_APK}} MB</span></a>
+    <a class="dl" data-os="mac" href="OrtakIzle-Mac-arm64-{{V}}.dmg"><b>Mac (M serisi)</b><span>M1 ve sonrası, {{SIZE_ARM}} MB</span></a>
+    <a class="dl" href="OrtakIzle-Mac-x64-{{V}}.dmg"><b>Mac (Intel)</b><span>{{SIZE_X64}} MB</span></a>
+  </section>
+  <p class="dim">Sürüm {{V}}. Ücretsiz ve <a href="https://github.com/yasinemreturhan/ortakizle">açık kaynak</a>. iPhone için uygulama yok; davet linkini tarayıcıda açmayı deneyebilirsin.</p>
+
+  <h2>Nasıl kullanılır?</h2>
+  <ol>
+    <li>Uygulamayı aç, adını yaz ve <b>Oda aç</b>'a bas.</li>
+    <li>Bilgisayarda filmi <b>Videolar / Ortak İzle</b> klasörüne at. Telefonda filmi seç.</li>
+    <li><b>Davet et</b>'e bas, linki arkadaşına gönder.</li>
+  </ol>
+
+  <h2>Kurarken uyarı çıkarsa</h2>
+  <p class="dim">Paketler ücretli sertifikayla imzalanmadığı için ilk açılışta uyarı görürsün.</p>
+  <details data-help="win"><summary>Windows</summary><p>"Windows kişisel bilgisayarınızı korudu" ekranında <b>Ek bilgi</b>, sonra <b>Yine de çalıştır</b>. Güvenlik duvarı sorarsa izin ver; aynı ağdakiler böyle bağlanır.</p></details>
+  <details data-help="mac"><summary>Mac</summary><p>Uygulamayı Uygulamalar klasörüne sürükle ve bir kez aç. Engellenirse <b>Sistem Ayarları &gt; Gizlilik ve Güvenlik</b> bölümünde <b>Yine de Aç</b>'a bas.</p></details>
+  <details data-help="android"><summary>Android</summary><p>İndirdiğin dosyayı aç. Telefon sorarsa tarayıcına <b>bilinmeyen uygulama yükleme</b> izni ver.</p></details>
+
+  <h2>Bilmen gerekenler</h2>
+  <details><summary>Film nereden yayınlanıyor?</summary><p>Odayı açan kişinin cihazından. Bu yüzden izleme boyunca uygulaması açık kalmalı ve yükleme hızı yeterli olmalı.</p></details>
+  <details><summary>Davet linki hazırlanmıyor</summary><p>Linkler Cloudflare'in ücretsiz tünelinden geçer. Kısa sürede çok link açılırsa bir süre bekletir. Aynı ağdakiler yine de katılabilir.</p></details>
+  <details><summary>Netflix veya Disney+ çalışır mı?</summary><p>Hayır, korumalı servisler desteklenmez.</p></details>
+  <details><summary>Dosya doğrulama (SHA-256)</summary><ul>
+    <li>Windows<br><code>{{SHA_EXE}}</code></li>
+    <li>Android<br><code>{{SHA_APK}}</code></li>
+    <li>Mac (M serisi)<br><code>{{SHA_ARM}}</code></li>
+    <li>Mac (Intel)<br><code>{{SHA_X64}}</code></li></ul></details>
+
+  <footer>MIT lisanslı. ffmpeg, cloudflared ve diğer bileşenlerin <a href="https://github.com/yasinemreturhan/ortakizle/blob/main/THIRD_PARTY.md">lisansları ve kaynakları</a>.</footer>
+</main>
+<script>
+const ua = navigator.userAgent;
+const os = /Android/.test(ua) ? 'android' : /iPhone|iPad/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1) ? '' : /Windows/.test(ua) ? 'win' : /Mac/.test(ua) ? 'mac' : '';
+if (os) {
+  const a = document.querySelector(`[data-os="${os}"]`);
+  a.classList.add('you');
+  a.parentNode.prepend(a);
+  if (os === 'mac') a.after(document.querySelector('[href*="x64"]'));
+  document.querySelector(`[data-help="${os}"]`).open = true;
+}
+</script>
+</body>
+</html>
