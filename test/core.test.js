@@ -27,7 +27,7 @@ test.before(async () => {
   fs.writeFileSync(path.join(folder, 'düz.tr.srt'), Buffer.from([...Buffer.from('1\n00:00:01,000 --> 00:00:02,000\n'), 0xde, 0x69, 0xfe]));
   host = createHost({ folder, cacheDir: path.join(tmp, 'c'), ffmpeg: bin('ffmpeg'), ffprobe: bin('ffprobe'), beacon: false, hostActions: ['x'], onHostAction: (a) => a });
   base = `http://localhost:${await host.listen(0)}`;
-  cookie = `oi_k=${host.key}`;
+  cookie = (await fetch(`${base}/?k=${host.key}`)).headers.get('set-cookie').split(';')[0];
 });
 test.after(() => { host.close(); setTimeout(() => fs.rmSync(tmp, { recursive: true, force: true }), 500).unref(); });
 
@@ -46,6 +46,7 @@ test('anahtarsız erişim reddedilir', async () => {
 test('davet linki üyelik, sahip linki sahiplik verir', async () => {
   const r = await fetch(`${base}/?k=${host.key}`);
   assert.match(r.headers.get('set-cookie'), /oi_k=.*HttpOnly/);
+  assert.equal((await get('/api/session', { cookie: `oi_k=${host.key}` })).status, 401);
   const o = await fetch(`${base}/?h=${host.hostToken}&ad=A`, { redirect: 'manual' });
   assert.equal(o.headers.get('location'), '/?ad=A');
   const s = await (await get('/api/session', { cookie: `oi_h=${host.hostToken}` })).json();

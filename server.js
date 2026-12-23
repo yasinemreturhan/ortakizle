@@ -8,6 +8,8 @@ const exe = process.platform === 'win32' ? '.exe' : '';
 const bin = (n) => path.join(__dirname, 'bin', `${process.platform}-${process.arch}`, n + exe);
 if (!config.roomPassword) throw new Error('config.json içinde roomPassword gerekli.');
 
+if (config.roomPassword.length < 8) console.warn('UYARI: roomPassword çok kısa. İnternete açık sunucuda en az 8 karakter kullan.');
+
 const host = createHost({
   app: false,
   key: config.roomPassword,

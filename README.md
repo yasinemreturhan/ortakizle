@@ -1,41 +1,67 @@
 # Ortak İzle
 
-Uzaktaki kişilerle aynı anda film, YouTube, Twitch, Vimeo ve Kick izleme uygulaması. Windows, Mac ve Android'de çalışır. Odayı açan kişinin uygulaması yayını yapar; katılan kişi uygulamayla ya da yalnızca tarayıcıyla girebilir.
+Uzaktaki arkadaşlarınla aynı anda film ve yayın izleme uygulaması. Windows, Mac ve Android'de çalışır. Odayı açan kişinin cihazı yayını yapar; diğerleri uygulamayla ya da yalnızca tarayıcıyla katılır. Hesap açmak gerekmez.
+
+![Oda ekranı](docs/oda.png)
+
+## Özellikler
+- Kendi film dosyaların, YouTube, Twitch, Vimeo ve Kick (Kick deneysel)
+- Oynatma, duraklatma ve sarma herkeste eşit
+- Görüntülü ve sesli sohbet, yazışma, tepkiler, altyazı
+- Tarayıcının açamadığı görüntü ve ses türlerini kendiliğinden dönüştürme
+- Farklı ağlar için otomatik davet linki (Cloudflare Tunnel), aynı ağda doğrudan bağlantı
 
 ## Kullanım
 1. Uygulamayı aç, adını yaz, **Oda aç**'a bas.
-2. Bilgisayarda filmleri `Videolar/Ortak İzle` klasörüne at. Telefonda filmi seç.
-3. **Davet et** ile linki paylaş. Karşı taraf aynı ağdaysa bağlantı kendiliğinden ev ağına geçer.
+2. Bilgisayarda filmleri `Videolar/Ortak İzle` klasörüne at. Telefonda filmi seç. Yayın için linki yapıştır.
+3. **Davet et** ile linki paylaş. Aynı ağdaki odalar ana ekranda kendiliğinden görünür.
 
-Tarayıcının açamadığı görüntü ve ses türleri ffmpeg ile dönüştürülür.
+Paketler ücretli sertifikayla imzalanmadığı için Windows ve Mac ilk açılışta uyarı gösterir.
+
+## Bilinen sınırlar
+- Geçici Cloudflare linkleri garantisizdir; kısa sürede çok link açılırsa Cloudflare bir süre bekletir.
+- Bazı ağlarda kamera doğrudan bağlanamaz, röle (TURN) sunucusu gerekir.
+- Netflix ve Disney+ gibi korumalı servisler desteklenmez.
+- Android sürümü şimdilik yalnızca emülatörde denendi.
 
 ## Ayarlar
-- **Röle (TURN)**: kamera farklı ağlarda bağlanamıyorsa `sunucu:port|gizli-anahtar` yazılır (coturn `use-auth-secret`).
-- **Sabit adres**: kendi alan adını uygulamanın portuna yönlendirdiysen yazılır; boşsa geçici Cloudflare linki açılır.
+- **Kamera rölesi**: `sunucu:port|gizli-anahtar` (coturn, `use-auth-secret`).
+- **Sabit adres**: kendi alan adını 3080 portuna yönlendirdiysen yaz; boşsa geçici link açılır.
+
+## Güvenlik
+Davet linkinde her oda için rastgele bir anahtar bulunur. Linki alan herkes odaya girebilir, bu yüzden yalnızca davet ettiğin kişilerle paylaş. "Aynı ağdaki cihazlar odamı görsün ve linksiz girsin" ayarı açıkken aynı ağdaki uygulamalar odaya linksiz girebilir; ortak ağlarda kapat.
 
 ## Geliştirme
+Node.js 22 veya üstü gerekir.
 ```
 npm ci
-node scripts/fetch-binaries.js     # ffmpeg, ffprobe, cloudflared
+npm run binaries        # ffmpeg, ffprobe, cloudflared
 npm start
-node --test test/core.test.js
-node tools/e2e.js --quick
-npx electron-builder --win --publish never
-node tools/smoke.js dist/win-unpacked/OrtakIzle.exe
+npm test
+npm run dist:win        # Mac'te: npm run dist:mac
 ```
-Mac paketi GitHub Actions'ta derlenir (`.github/workflows/mac.yml`).
+
+| Klasör | İçerik |
+|---|---|
+| `core/` | Sunucu: odalar, film dönüştürme, tünel, ağ keşfi |
+| `desktop/` | Electron uygulaması |
+| `home/`, `web/` | Ana ekran ve oda arayüzü (masaüstü ve Android ortak) |
+| `android/` | Kotlin uygulaması |
+| `tools/` | Uçtan uca denemeler |
 
 ### Android
-`android/app/src/main/jniLibs/<abi>/` içine `libffmpeg.so` ve `libffprobe.so` (`android-ffmpeg.yml` çıktısı) ile `libcloudflared.so` konur:
+JDK, Android SDK ve NDK gerekir. `android/app/src/main/jniLibs/<abi>/` içine şunları koy:
+- `libffmpeg.so`, `libffprobe.so`: `scripts/build-android-ffmpeg.sh` ya da "Android ffmpeg" iş akışının çıktısı
+- `libcloudflared.so`: cloudflared kaynağından
 ```
 GOFLAGS=-mod=readonly CGO_ENABLED=1 GOOS=android GOARCH=arm64 CC=<ndk>/aarch64-linux-android26-clang \
   go build -ldflags "-s -w" -o libcloudflared.so ./cmd/cloudflared
-cd android && ./gradlew :app:assembleRelease
+cd android && ./gradlew :app:assembleDebug
 ```
-Diğer ABI'ler: `GOARCH=arm GOARM=7` + `armv7a-linux-androideabi26-clang`, `GOARCH=amd64` + `x86_64-linux-android26-clang`.
+32 bit ARM için `GOARCH=arm GOARM=7` ve `armv7a-linux-androideabi26-clang` kullan.
 
 ### Penceresiz sunucu
-`config.ornek.json` dosyasını `config.json` olarak kopyala, doldur, `node server.js`.
+`config.ornek.json` dosyasını `config.json` olarak kopyala, uzun bir `roomPassword` yaz, `node server.js` çalıştır.
 
-## Lisans notu
-ffmpeg GPL ile, cloudflared Apache 2.0 ile lisanslıdır. Uygulamayı dağıtırken ffmpeg'in kaynak bağlantısını da ver: https://ffmpeg.org
+## Lisans
+Kod [MIT](LICENSE) lisanslıdır. Paketlere giren diğer yazılımlar: [THIRD_PARTY.md](THIRD_PARTY.md).

@@ -71,6 +71,8 @@ function createHost(options) {
   const { folder, cacheDir, ffmpeg, ffprobe, app = true, name = 'Oda', turn = '', beacon = true, version = '' } = options;
   const id = crypto.randomBytes(8).toString('hex');
   const key = options.key || crypto.randomBytes(9).toString('base64url');
+  // Çerezde şifre değil rastgele değer durur; yoksa kısa şifre çerez üzerinden sınırsız denenebilirdi.
+  const memberToken = crypto.randomBytes(18).toString('base64url');
   const hostToken = crypto.randomBytes(18).toString('base64url');
   const library = new Library({ folder, cacheDir, ffmpeg, ffprobe });
   const rooms = new Rooms({ singleRoom: app ? randomCode() : null, describeFile: (fid) => library.describe(fid) });
@@ -79,7 +81,7 @@ function createHost(options) {
   let failures = [];
 
   const isOwner = (req) => same(cookies(req).oi_h, hostToken);
-  const isMember = (req) => isOwner(req) || same(cookies(req).oi_k, key);
+  const isMember = (req) => isOwner(req) || same(cookies(req).oi_k, memberToken);
   const json = (res, data, code = 200, headers = {}) => {
     res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers });
     res.end(JSON.stringify(data));
@@ -115,7 +117,7 @@ function createHost(options) {
     if (p === '/api/login' && req.method === 'POST') {
       const { key: given } = await readJson(req);
       if (!checkKey(given)) return json(res, { error: 'Şifre yanlış.' }, 403);
-      return json(res, { ok: true }, 200, { 'Set-Cookie': setCookie('oi_k', given) });
+      return json(res, { ok: true }, 200, { 'Set-Cookie': setCookie('oi_k', memberToken) });
     }
     if (!isMember(req)) return json(res, { error: 'Bu odaya girmek için davet linki gerekiyor.' }, 401);
 
@@ -169,7 +171,7 @@ function createHost(options) {
       const set = [];
       const k = url.searchParams.get('k');
       const h = url.searchParams.get('h');
-      if (k && checkKey(k)) set.push(setCookie('oi_k', k));
+      if (k && checkKey(k)) set.push(setCookie('oi_k', memberToken));
       if (h && same(h, hostToken)) set.push(setCookie('oi_h', h));
       if (h) {
         url.searchParams.delete('h');

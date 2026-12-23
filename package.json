@@ -4,6 +4,8 @@
   "version": "2.0.0",
   "description": "Film, dizi ve yayınları görüntülü sohbetle birlikte izleme uygulaması",
   "author": "Yasin Emre Turhan",
+  "license": "MIT",
+  "repository": "github:yasinemreturhan/ortakizle",
   "private": true,
   "main": "desktop/main.js",
   "scripts": {
@@ -41,6 +43,18 @@
       {
         "from": "bin/${platform}-${arch}",
         "to": "bin/${platform}-${arch}"
+      },
+      {
+        "from": "licenses",
+        "to": "licenses"
+      },
+      {
+        "from": "LICENSE",
+        "to": "licenses/ortakizle-MIT.txt"
+      },
+      {
+        "from": "THIRD_PARTY.md",
+        "to": "licenses/THIRD_PARTY.md"
       }
     ],
     "protocols": [
