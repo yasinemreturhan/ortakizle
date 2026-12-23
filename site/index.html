@@ -17,10 +17,10 @@ main{max-width:1000px;margin:auto;padding:40px 20px 60px}
 .brand img{width:52px;border-radius:12px}
 h1{font-size:clamp(32px,5.5vw,50px);line-height:1.12;margin:26px 0 14px;text-wrap:balance}
 p{margin:0 0 14px}.dim{color:var(--dim)}
-.phone{width:100%;border:1px solid var(--line);border-radius:24px;display:block}
+.phone{width:100%;height:auto;border:1px solid var(--line);border-radius:24px;display:block}
 a{color:#b3a2ff}
 a:focus-visible,summary:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
-.downloads{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin:40px 0 12px}
+.downloads{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:26px 0 0}
 .dl{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-decoration:none;color:var(--text)}
 .dl:hover{border-color:var(--main)}
 .dl b{display:block;font-size:19px}.dl span{color:var(--dim);font-size:15px}
@@ -42,17 +42,17 @@ footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);color:v
       <h1>Uzaktaki arkadaşınla aynı anda izle</h1>
       <p class="dim">Kendi filmini seç ya da YouTube veya Twitch linki yapıştır. Biri durdurunca herkeste durur. İzlerken görüntülü konuşabilirsiniz.</p>
       <p class="dim">Hesap gerekmez. Arkadaşın uygulamayı kurmadan, tarayıcıdan da katılabilir.</p>
+      <div role="group" class="downloads" aria-label="İndir">
+        <a class="dl" data-os="win" href="OrtakIzle-Kurulum-{{V}}.exe"><b>Windows</b><span>64 bit, {{SIZE_EXE}} MB</span></a>
+        <a class="dl" data-os="android" href="OrtakIzle-{{V}}.apk"><b>Android</b><span>Android 8 ve üstü, {{SIZE_APK}} MB</span></a>
+        <a class="dl" data-os="mac" href="OrtakIzle-Mac-arm64-{{V}}.dmg"><b>Mac (M serisi)</b><span>M1 ve sonrası, {{SIZE_ARM}} MB</span></a>
+        <a class="dl" href="OrtakIzle-Mac-x64-{{V}}.dmg"><b>Mac (Intel)</b><span>{{SIZE_X64}} MB</span></a>
+      </div>
     </div>
     <img class="phone" src="telefon.png" width="540" height="900" alt="Ortak İzle ana ekranı: oda açma ve odaya katılma">
   </section>
 
-  <section class="downloads" aria-label="İndir">
-    <a class="dl" data-os="win" href="OrtakIzle-Kurulum-{{V}}.exe"><b>Windows</b><span>64 bit, {{SIZE_EXE}} MB</span></a>
-    <a class="dl" data-os="android" href="OrtakIzle-{{V}}.apk"><b>Android</b><span>Android 8 ve üstü, {{SIZE_APK}} MB</span></a>
-    <a class="dl" data-os="mac" href="OrtakIzle-Mac-arm64-{{V}}.dmg"><b>Mac (M serisi)</b><span>M1 ve sonrası, {{SIZE_ARM}} MB</span></a>
-    <a class="dl" href="OrtakIzle-Mac-x64-{{V}}.dmg"><b>Mac (Intel)</b><span>{{SIZE_X64}} MB</span></a>
-  </section>
-  <p class="dim">Sürüm {{V}}. Ücretsiz ve <a href="https://github.com/yasinemreturhan/ortakizle">açık kaynak</a>. iPhone için uygulama yok; davet linkini tarayıcıda açmayı deneyebilirsin.</p>
+  <p class="dim" style="margin-top:28px">Sürüm {{V}}. Ücretsiz ve <a href="https://github.com/yasinemreturhan/ortakizle">açık kaynak</a>. iPhone için uygulama yok; davet linkini tarayıcıda açmayı deneyebilirsin.</p>
 
   <h2>Nasıl kullanılır?</h2>
   <ol>

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # dist/teslim içindeki paketleri ve siteyi yayınlar: bash site/deploy.sh kullanici@sunucu [ssh seçenekleri]
+# Paketler değişmediyse başına SADECE_SAYFA=1 yaz.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 HOST=$1; shift
@@ -15,7 +16,7 @@ done
 sed "${ARGS[@]}" site/index.html > "$OUT/index.html"
 ssh "$@" "$HOST" "mkdir -p $DEST/.yeni"
 pids=()
-for f in "$EXE" "$APK" "$ARM" "$X64"; do scp -q "$@" "$P/$f" "$HOST:$DEST/.yeni/" & pids+=($!); done
-for p in "${pids[@]}"; do wait "$p"; done
+[ -n "${SADECE_SAYFA:-}" ] || for f in "$EXE" "$APK" "$ARM" "$X64"; do scp -q "$@" "$P/$f" "$HOST:$DEST/.yeni/" & pids+=($!); done
+for p in ${pids[@]+"${pids[@]}"}; do wait "$p"; done
 scp -q "$@" "$OUT"/{index.html,icon.png,telefon.png} "$HOST:$DEST/.yeni/"
-printf %s "$SUMS" | ssh "$@" "$HOST" "cd $DEST/.yeni && sha256sum -c - && chmod 644 * && mv -f * .. && cd .. && rmdir .yeni && ls -la"
+printf %s "$SUMS" | ssh "$@" "$HOST" "cd $DEST/.yeni && { [ -n '${SADECE_SAYFA:-}' ] || sha256sum -c -; } && chmod 644 * && mv -f * .. && cd .. && rmdir .yeni && ls -la"
